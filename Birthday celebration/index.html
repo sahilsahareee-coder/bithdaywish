@@ -794,9 +794,7 @@
   <button class="music-toggle-btn" onclick="togglePlayer()" title="Music">🎶</button>
 </div>
 
-<div id="yt-player-wrap" style="position:fixed;bottom:0;right:0;width:320px;height:180px;opacity:0;pointer-events:none;z-index:-1;" aria-hidden="true">
-  <div id="yt-player"></div>
-</div>
+<audio id="bg-music" src="./assets/music.mp3" preload="auto"></audio>
 
 <!-- ========================
      HERO SECTION
@@ -834,36 +832,36 @@
     <div class="gallery-slideshow reveal">
       <!-- SLIDE 1 — B&W selfie with moon filter -->
       <div class="slide active" data-caption="My favorite smile 😍">
-        <div class="slide-bg" style="background-image:url('our_photo.jpg')"></div>
-        <img src="our_photo.jpg" alt="Us together ❤️" />
+        <div class="slide-bg" style="background-image:url('./assets/our_photo.jpg')"></div>
+        <img src="./assets/our_photo.jpg" alt="Us together ❤️" />
         <div class="slide-caption">My favorite smile 😍</div>
       </div>
 
       <!-- SLIDE 2 — Puppy photo -->
       <div class="slide" data-caption="Our little family 🐾❤️">
-        <div class="slide-bg" style="background-image:url('photo2.jpg')"></div>
-        <img src="photo2.jpg" alt="Our little family" />
+        <div class="slide-bg" style="background-image:url('./assets/photo2.jpg')"></div>
+        <img src="./assets/photo2.jpg" alt="Our little family" />
         <div class="slide-caption">Our little family 🐾❤️</div>
       </div>
 
       <!-- SLIDE 3 — Mirror selfie -->
       <div class="slide" data-caption="Forever memory 💖">
-        <div class="slide-bg" style="background-image:url('photo3.jpg')"></div>
-        <img src="photo3.jpg" alt="Mirror selfie together" />
+        <div class="slide-bg" style="background-image:url('./assets/photo3.jpg')"></div>
+        <img src="./assets/photo3.jpg" alt="Mirror selfie together" />
         <div class="slide-caption">Forever memory 💖</div>
       </div>
 
       <!-- SLIDE 4 — Video call -->
       <div class="slide" data-caption="Even screens couldn't keep us apart 🌙">
-        <div class="slide-bg" style="background-image:url('photo4.jpg')"></div>
-        <img src="photo4.jpg" alt="Our video call" />
+        <div class="slide-bg" style="background-image:url('./assets/photo4.jpg')"></div>
+        <img src="./assets/photo4.jpg" alt="Our video call" />
         <div class="slide-caption">Even screens couldn't keep us apart 🌙</div>
       </div>
 
       <!-- SLIDE 5 — Pencil sketch -->
       <div class="slide" data-caption="You are my favourite story 🖤✏️">
-        <div class="slide-bg" style="background-image:url('photo5.jpg')"></div>
-        <img src="photo5.jpg" alt="Our sketch portrait" />
+        <div class="slide-bg" style="background-image:url('./assets/photo5.jpg')"></div>
+        <img src="./assets/photo5.jpg" alt="Our sketch portrait" />
         <div class="slide-caption">You are my favourite story 🖤✏️</div>
       </div>
     </div>
@@ -1282,54 +1280,17 @@ function openSurprise() {
 
 
 /* ==========================================
-   MUSIC PLAYER — YouTube IFrame API
+   MUSIC PLAYER — Local Audio
 ========================================== */
 let playerVisible = false;
 let isPlaying     = false;
 
 const playBtn    = document.getElementById('play-btn');
 const playerCard = document.getElementById('player-card');
+const audioEl    = document.getElementById('bg-music');
 
-let ytPlayer;
-
-// Load YouTube API asynchronously
-var tag = document.createElement('script');
-tag.src = "https://www.youtube.com/iframe_api";
-var firstScriptTag = document.getElementsByTagName('script')[0];
-firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-function onYouTubeIframeAPIReady() {
-  ytPlayer = new YT.Player('yt-player', {
-    height: '180',
-    width: '320',
-    videoId: 'vEe-UgJvUHE',
-    playerVars: {
-      'autoplay': 0,
-      'controls': 0,
-      'loop': 1,
-      'playlist': 'vEe-UgJvUHE',
-      'enablejsapi': 1,
-      'rel': 0,
-      'modestbranding': 1
-    },
-    events: {
-      'onStateChange': onPlayerStateChange
-    }
-  });
-}
-
-function onPlayerStateChange(event) {
-  // 1 = playing, 2 = paused, 0 = ended
-  if (event.data === 1) { // YT.PlayerState.PLAYING
-    isPlaying = true;
-    playBtn.textContent = '⏸';
-    playerCard.classList.add('playing');
-  } else if (event.data === 2 || event.data === 0) {
-    isPlaying = false;
-    playBtn.textContent = '▶';
-    playerCard.classList.remove('playing');
-  }
-}
+// Loop the music
+audioEl.loop = true;
 
 function togglePlayer() {
   playerVisible = !playerVisible;
@@ -1337,16 +1298,27 @@ function togglePlayer() {
 }
 
 function toggleMusic() {
-  if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
-
   if (isPlaying) {
-    ytPlayer.pauseVideo();
+    audioEl.pause();
   } else {
-    ytPlayer.unMute();
-    ytPlayer.setVolume(100);
-    ytPlayer.playVideo();
+    audioEl.play().catch(err => {
+      console.error("Audio playback failed:", err);
+    });
   }
 }
+
+// Handle audio state changes
+audioEl.addEventListener('pause', () => {
+  isPlaying = false;
+  playBtn.textContent = '▶';
+  playerCard.classList.remove('playing');
+});
+
+audioEl.addEventListener('play', () => {
+  isPlaying = true;
+  playBtn.textContent = '⏸';
+  playerCard.classList.add('playing');
+});
 
 // Show player card after 2 s
 setTimeout(() => {
